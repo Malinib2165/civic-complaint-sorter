@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login — Civic Complaint Sorter</title>
+  <style>
+    :root {
+      --navy: #17243d;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --border: #dfe5ef;
+      --muted: #667085;
+      --surface: #ffffff;
+      --background: #f4f7fb;
+      --error: #dc2626;
+      --success: #16a34a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--background);
+      color: var(--navy);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--navy);
+      color: white;
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .header-icon {
+      width: 36px; height: 36px;
+      background: var(--blue);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    header h1 { font-size: 20px; font-weight: 700; }
+    header span { font-size: 13px; color: #94a3b8; margin-left: auto; }
+
+    /* ── Page layout ── */
+    .page {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    /* ── Login card ── */
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(23, 36, 61, 0.10);
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .login-header .icon-wrap {
+      width: 56px; height: 56px;
+      background: #eff6ff;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+      margin: 0 auto 14px;
+    }
+    .login-header h2 { font-size: 22px; font-weight: 800; color: var(--navy); }
+    .login-header p  { margin-top: 6px; font-size: 13px; color: var(--muted); }
+
+    /* ── Form ── */
+    form { display: grid; gap: 18px; }
+
+    .field { display: grid; gap: 7px; }
+
+    label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    label .required { color: var(--error); }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-icon {
+      position: absolute;
+      left: 12px;
+      font-size: 16px;
+      pointer-events: none;
+      color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      border: 1.5px solid #cbd3e1;
+      border-radius: 9px;
+      padding: 11px 12px 11px 38px;
+      font: inherit;
+      font-size: 14px;
+      color: var(--navy);
+      background: #fafbfc;
+      transition: border-color .15s, box-shadow .15s;
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+      background: #fff;
+    }
+    input.invalid {
+      border-color: var(--error);
+      box-shadow: 0 0 0 3px rgba(220,38,38,.10);
+    }
+    input[type="date"] { padding-left: 38px; }
+
+    /* Aadhaar split input */
+    .aadhaar-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .aadhaar-group input {
+      width: 100%;
+      text-align: center;
+      letter-spacing: 3px;
+      font-weight: 700;
+      font-size: 15px;
+      padding-left: 12px;
+    }
+    .aadhaar-sep {
+      font-weight: 800;
+      color: var(--muted);
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .field-error { font-size: 12px; color: var(--error); display: none; }
+    .field-error.show { display: block; }
+
+    /* ── Consent ── */
+    .consent {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .consent input[type="checkbox"] {
+      width: 16px; height: 16px;
+      border: 1.5px solid #cbd3e1;
+      border-radius: 4px;
+      padding: 0;
+      flex-shrink: 0;
+      margin-top: 2px;
+      cursor: pointer;
+    }
+
+    /* ── Submit button ── */
+    .btn-login {
+      border: 0;
+      border-radius: 9px;
+      background: var(--blue);
+      color: white;
+      padding: 13px 16px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background .15s, transform .1s;
+      width: 100%;
+    }
+    .btn-login:hover  { background: var(--blue-dark); }
+    .btn-login:active { transform: scale(.98); }
+    .btn-login:disabled { opacity: 0.6; cursor: wait; }
+
+    /* ── Alert ── */
+    .alert {
+      display: none;
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      gap: 8px;
+      align-items: center;
+    }
+    .alert.show { display: flex; }
+    .alert.error   { background: #fef2f2; color: var(--error);   border: 1px solid #fecaca; }
+    .alert.success { background: #f0fdf4; color: var(--success);  border: 1px solid #bbf7d0; }
+
+    /* ── Footer note ── */
+    .secure-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+    }
+
+    @media (max-width: 480px) {
+      .login-card { padding: 28px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-icon">🏛️</div>
+    <h1>Civic Complaint Sorter</h1>
+    <span>Municipal Triage Console</span>
+  </header>
+
+  <div class="page">
+    <div class="login-card">
+
+      <div class="login-header">
+        <div class="icon-wrap">🪪</div>
+        <h2>Citizen Login</h2>
+        <p>Please verify your identity to file or track civic complaints.</p>
+      </div>
+
+      <div id="alert" class="alert" role="alert"></div>
+
+      <form id="login-form" novalidate>
+
+        <!-- Full Name -->
+        <div class="field">
+          <label for="full-name">Full Name <span class="required">*</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input
+              id="full-name"
+              name="full_name"
+              type="text"
+              placeholder="e.g. Ananya Sharma"
+              autocomplete="name"
+              required
+              maxlength="100"
+            >
+          </div>
+          <span class="field-error" id="err-name">Please enter your full name.</span>
+        </div>
+
+        <!-- Date of Birth -->
+        <div class="field">
+          <label for="dob">Date of Birth <span class="required">*</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">🎂</span>
+            <input
+              id="dob"
+              name="dob"
+              type="date"
+              required
+              max=""
+            >
+          </div>
+          <span class="hint">You must be 18 years or older to register a complaint.</span>
+          <span class="field-error" id="err-dob">Please enter a valid date of birth (must be 18+).</span>
+        </div>
+
+        <!-- Aadhaar Number -->
+        <div class="field">
+          <label for="aadhar-1">Aadhaar Number <span class="required">*</span></label>
+          <div class="aadhaar-group">
+            <input
+              id="aadhar-1"
+              type="text"
+              inputmode="numeric"
+              maxlength="4"
+              placeholder="XXXX"
+              aria-label="Aadhaar digits 1–4"
+            >
+            <span class="aadhaar-sep">—</span>
+            <input
+              id="aadhar-2"
+              type="text"
+              inputmode="numeric"
+              maxlength="4"
+              placeholder="XXXX"
+              aria-label="Aadhaar digits 5–8"
+            >
+            <span class="aadhaar-sep">—</span>
+            <input
+              id="aadhar-3"
+              type="text"
+              inputmode="numeric"
+              maxlength="4"
+              placeholder="XXXX"
+              aria-label="Aadhaar digits 9–12"
+            >
+          </div>
+          <span class="hint">12-digit Aadhaar number as issued by UIDAI.</span>
+          <span class="field-error" id="err-aadhar">Please enter a valid 12-digit Aadhaar number.</span>
+        </div>
+
+        <!-- Consent -->
+        <div class="consent">
+          <input type="checkbox" id="consent" required>
+          <label for="consent" style="font-weight:400; font-size:12.5px; color: var(--muted);">
+            I consent to the collection and use of my personal information for civic complaint processing as per the
+            <strong style="color:var(--navy)">Government Data Privacy Policy</strong>.
+          </label>
+        </div>
+        <span class="field-error" id="err-consent" style="margin-top:-10px;">You must accept the terms to continue.</span>
+
+        <button type="submit" class="btn-login" id="login-btn">
+          Verify &amp; Continue →
+        </button>
+      </form>
+
+      <div class="secure-note">🔒 Secured &amp; encrypted · Data used only for complaint routing</div>
+    </div>
+  </div>
+
+  <script>
+    // ── Set DOB max to today ──
+    const dobInput = document.getElementById("dob");
+    dobInput.max = new Date().toISOString().split("T")[0];
+
+    // ── Aadhaar auto-advance ──
+    const aadharInputs = [
+      document.getElementById("aadhar-1"),
+      document.getElementById("aadhar-2"),
+      document.getElementById("aadhar-3"),
+    ];
+
+    aadharInputs.forEach((el, idx) => {
+      // Only allow digits
+      el.addEventListener("input", () => {
+        el.value = el.value.replace(/\D/g, "");
+        if (el.value.length === 4 && idx < 2) {
+          aadharInputs[idx + 1].focus();
+        }
+      });
+      // Backspace to previous segment
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && el.value === "" && idx > 0) {
+          aadharInputs[idx - 1].focus();
+        }
+      });
+      // Paste: spread across all three segments
+      el.addEventListener("paste", (e) => {
+        e.preventDefault();
+        const digits = (e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, 12);
+        aadharInputs[0].value = digits.slice(0, 4);
+        aadharInputs[1].value = digits.slice(4, 8);
+        aadharInputs[2].value = digits.slice(8, 12);
+        aadharInputs[2].focus();
+      });
+    });
+
+    // ── Helpers ──
+    function showError(id, show) {
+      document.getElementById(id).classList.toggle("show", show);
+    }
+    function markInvalid(el, invalid) {
+      el.classList.toggle("invalid", invalid);
+    }
+    function setAlert(type, message) {
+      const el = document.getElementById("alert");
+      el.className = `alert show ${type}`;
+      el.textContent = message;
+    }
+    function clearAlert() {
+      const el = document.getElementById("alert");
+      el.className = "alert";
+      el.textContent = "";
+    }
+    function ageFromDob(dobStr) {
+      const today = new Date();
+      const dob = new Date(dobStr);
+      let age = today.getFullYear() - dob.getFullYear();
+      const m = today.getMonth() - dob.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+      return age;
+    }
+
+    // ── Form submission ──
+    document.getElementById("login-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      clearAlert();
+      let valid = true;
+
+      const nameVal    = document.getElementById("full-name").value.trim();
+      const dobVal     = dobInput.value;
+      const a1 = aadharInputs[0].value;
+      const a2 = aadharInputs[1].value;
+      const a3 = aadharInputs[2].value;
+      const aadharFull = a1 + a2 + a3;
+      const consentVal = document.getElementById("consent").checked;
+
+      // Validate Name
+      const nameOk = nameVal.length >= 2;
+      markInvalid(document.getElementById("full-name"), !nameOk);
+      showError("err-name", !nameOk);
+      if (!nameOk) valid = false;
+
+      // Validate DOB
+      const dobOk = dobVal && ageFromDob(dobVal) >= 18;
+      markInvalid(dobInput, !dobOk);
+      showError("err-dob", !dobOk);
+      if (!dobOk) valid = false;
+
+      // Validate Aadhaar
+      const aadharOk = /^\d{12}$/.test(aadharFull);
+      aadharInputs.forEach(el => markInvalid(el, !aadharOk));
+      showError("err-aadhar", !aadharOk);
+      if (!aadharOk) valid = false;
+
+      // Validate Consent
+      showError("err-consent", !consentVal);
+      if (!consentVal) valid = false;
+
+      if (!valid) {
+        setAlert("error", "⚠️ Please fix the errors above before continuing.");
+        return;
+      }
+
+      // ── Success: store name in sessionStorage and redirect ──
+      const btn = document.getElementById("login-btn");
+      btn.disabled = true;
+      btn.textContent = "Verifying…";
+
+      // Store citizen identity for pre-filling the complaint form
+      sessionStorage.setItem("citizen_name", nameVal);
+      sessionStorage.setItem("citizen_dob", dobVal);
+      // Store masked Aadhaar (last 4 digits only for display)
+      sessionStorage.setItem("citizen_aadhar_last4", a3);
+
+      // Simulate a brief verification delay, then navigate
+      setTimeout(() => {
+        window.location.href = "/";
+      }, 800);
+    });
+
+    // ── Clear field errors on input ──
+    document.getElementById("full-name").addEventListener("input", () => {
+      markInvalid(document.getElementById("full-name"), false);
+      showError("err-name", false);
+    });
+    dobInput.addEventListener("change", () => {
+      markInvalid(dobInput, false);
+      showError("err-dob", false);
+    });
+    aadharInputs.forEach(el => {
+      el.addEventListener("input", () => {
+        aadharInputs.forEach(x => markInvalid(x, false));
+        showError("err-aadhar", false);
+      });
+    });
+    document.getElementById("consent").addEventListener("change", () => {
+      showError("err-consent", false);
+    });
+  </script>
+
+</body>
+</html>
